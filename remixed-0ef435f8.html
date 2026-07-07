@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruang Latihan AI — Dashboard Praktik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-navy: #1B2333;
+    --ink-navy-2: #232C40;
+    --paper: #F1F2F0;
+    --card: #FFFFFF;
+    --amber: #E8A33D;
+    --amber-dark: #C9832A;
+    --teal: #1F6F6B;
+    --teal-light: #E4F1EF;
+    --violet: #6A5ACD;
+    --violet-light: #EDEBFA;
+    --rose: #C2577A;
+    --rose-light: #FBEAF0;
+    --slate: #2B2F38;
+    --muted: #6B7280;
+    --mist: #DEE1E5;
+    --success: #2F8F5B;
+    --success-light: #E7F5EC;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background: var(--paper); color: var(--slate);
+    font-family:'Inter', sans-serif; line-height:1.55;
+  }
+  h1,h2,h3{ font-family:'Fraunces', serif; margin:0; }
+  p{ margin:0; }
+  button{ font-family:'Inter'; cursor:pointer; }
+  ::selection{ background: var(--amber); color: var(--ink-navy); }
+  .icon{ width:18px; height:18px; stroke: currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+
+  .app{ display:flex; min-height:100vh; }
+
+  /* SIDEBAR */
+  .sidebar{
+    width: 248px; background: var(--ink-navy); color:#EDEEF2;
+    padding: 22px 14px; flex-shrink:0;
+    display:flex; flex-direction:column; gap: 26px;
+  }
+  .brand{ display:flex; align-items:center; gap:9px; padding: 0 10px; }
+  .brand .dot{ width:9px; height:9px; border-radius:50%; background: var(--amber); }
+  .brand span{ font-family:'Fraunces', serif; font-weight:700; font-size:17px; }
+  .brand em{ font-style:normal; color:#8890A3; font-weight:400; }
+
+  .nav-group{ display:flex; flex-direction:column; gap:3px; }
+  .nav-label{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#6E768C; padding: 4px 12px 8px; }
+  .nav-item{
+    display:flex; align-items:center; gap:11px;
+    padding: 10px 12px; border-radius:9px; font-size:14px; font-weight:500;
+    color:#C6CAD6; background:transparent; border:none; width:100%; text-align:left;
+    transition: background .15s, color .15s;
+  }
+  .nav-item .icon{ opacity:.85; }
+  .nav-item:hover{ background: rgba(255,255,255,0.06); color:#fff; }
+  .nav-item.active{ background: var(--amber); color: var(--ink-navy); font-weight:600; }
+  .nav-item.active .icon{ stroke: var(--ink-navy); opacity:1; }
+  .nav-item .badge{
+    margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:10.5px;
+    background: rgba(255,255,255,0.12); padding: 1px 6px; border-radius:20px; color:#C6CAD6;
+  }
+  .nav-item.active .badge{ background: rgba(27,35,51,0.18); color: var(--ink-navy); }
+  .nav-item.done .icon{ stroke: var(--success); }
+
+  /* MAIN */
+  .main{ flex:1; min-width:0; }
+  .topbar{
+    background: var(--card); border-bottom:1px solid var(--mist);
+    padding: 20px 36px; display:flex; align-items:baseline; justify-content:space-between;
+  }
+  .topbar h1{ font-size:22px; font-weight:600; }
+  .topbar .path{ font-family:'JetBrains Mono',monospace; font-size:12px; color: var(--muted); }
+  .content{ padding: 32px 36px 60px; max-width: 980px; }
+
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* DASHBOARD */
+  .stats-row{ display:grid; grid-template-columns: repeat(4,1fr); gap:16px; margin-bottom:32px; }
+  .stat-card{ background:var(--card); border:1px solid var(--mist); border-radius:14px; padding:18px 20px; }
+  .stat-card .n{ font-family:'Fraunces',serif; font-size:28px; font-weight:600; color: var(--ink-navy); }
+  .stat-card .l{ font-size:12.5px; color: var(--muted); margin-top:4px; }
+
+  .section-title{ font-size:16px; font-weight:600; color: var(--ink-navy); margin: 6px 0 16px; font-family:'Inter'; }
+
+  .job-grid{ display:grid; grid-template-columns: repeat(2,1fr); gap:16px; }
+  .job-card{
+    background:var(--card); border:1px solid var(--mist); border-radius:16px; padding:20px;
+    display:flex; flex-direction:column; gap:12px; cursor:pointer; transition: box-shadow .18s, transform .18s;
+    text-align:left; border-left: 4px solid var(--accent, var(--teal));
+  }
+  .job-card:hover{ box-shadow: 0 14px 30px -18px rgba(27,35,51,0.3); transform: translateY(-2px); }
+  .job-card .top{ display:flex; align-items:center; justify-content:space-between; }
+  .job-card .icon-wrap{
+    width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    background: var(--accent-light, var(--teal-light)); color: var(--accent, var(--teal));
+  }
+  .job-card h3{ font-size:16px; font-weight:600; color: var(--ink-navy); }
+  .job-card p{ font-size:13.5px; color: var(--muted); }
+  .status-chip{ font-family:'JetBrains Mono',monospace; font-size:10.5px; padding:3px 9px; border-radius:20px; background: var(--mist); color: var(--muted); }
+  .status-chip.done{ background: var(--success-light); color: var(--success); }
+
+  /* MATERI */
+  .lesson{ display:grid; grid-template-columns:48px 1fr; gap:16px; padding:20px 0; border-top:1px solid var(--mist); }
+  .lesson:last-child{ border-bottom:1px solid var(--mist); }
+  .lesson .num{ font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#9AA2B1; }
+  .lesson h3{ font-size:16.5px; font-weight:600; color:var(--ink-navy); margin-bottom:6px; }
+  .lesson p{ font-size:14.5px; color:#545a68; max-width:600px; }
+
+  /* PRACTICE PAGE */
+  .scenario-card{
+    background: var(--ink-navy); color:#F1F2F5; border-radius:16px; padding:24px 26px; margin-bottom:26px;
+    display:flex; gap:16px; align-items:flex-start;
+  }
+  .scenario-card .icon-wrap{
+    width:44px; height:44px; border-radius:12px; background: rgba(255,255,255,0.08);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .scenario-card .icon-wrap .icon{ stroke: var(--amber); width:22px; height:22px; }
+  .scenario-card .role{ font-family:'JetBrains Mono',monospace; font-size:11.5px; color: var(--amber); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; }
+  .scenario-card h2{ font-size:19px; font-weight:600; margin-bottom:8px; }
+  .scenario-card p{ font-size:14px; color:#C7CCD8; max-width: 560px; }
+
+  .example-box{ background: var(--card); border:1px solid var(--mist); border-radius:14px; padding:20px 22px; margin-bottom:24px; }
+  .example-box h3{ font-size:14.5px; font-weight:600; color: var(--ink-navy); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+  .prompt-item{
+    background: #FAFAF9; border:1px solid var(--mist); border-radius:10px; padding:13px 14px;
+    margin-bottom:10px; display:flex; gap:12px; align-items:flex-start;
+  }
+  .prompt-item:last-child{ margin-bottom:0; }
+  .prompt-item code{
+    font-family:'JetBrains Mono',monospace; font-size:12.8px; color:#3A3F4A; line-height:1.55; flex:1;
+  }
+  .copy-btn{
+    background: var(--teal-light); color: var(--teal); border:none; border-radius:7px;
+    font-size:11.5px; font-weight:600; padding:6px 10px; white-space:nowrap; flex-shrink:0;
+    font-family:'JetBrains Mono',monospace; transition: background .15s;
+  }
+  .copy-btn:hover{ background:#D2E7E4; }
+  .copy-btn.copied{ background: var(--success-light); color: var(--success); }
+
+  .practice-box{ background:var(--card); border:1px solid var(--mist); border-radius:14px; padding:22px; }
+  .practice-box h3{ font-size:14.5px; font-weight:600; color:var(--ink-navy); margin-bottom:12px; }
+  .practice-box textarea{
+    width:100%; min-height:90px; border:1px solid var(--mist); border-radius:10px; padding:13px 14px;
+    font-family:'Inter'; font-size:14.5px; color:var(--slate); resize:vertical; outline:none;
+  }
+  .practice-box textarea:focus{ border-color: var(--accent, var(--teal)); }
+  .practice-actions{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
+  .send-btn{
+    background: var(--accent, var(--teal)); color:#fff; border:none; border-radius:9px;
+    padding:11px 20px; font-weight:600; font-size:14px; transition: background .15s;
+  }
+  .send-btn:disabled{ opacity:.55; cursor:default; }
+  .mark-done{
+    background:transparent; border:1px solid var(--mist); color: var(--muted);
+    border-radius:9px; padding:10px 16px; font-size:13px; font-weight:500;
+  }
+  .mark-done.done{ background: var(--success-light); border-color: var(--success); color: var(--success); }
+
+  .ai-response{
+    margin-top:18px; padding:16px 18px; border-radius:12px; background: var(--accent-light, var(--teal-light));
+    border:1px solid var(--mist); font-size:14px; color:var(--slate); display:none; white-space:pre-wrap;
+    font-family:'JetBrains Mono',monospace; line-height:1.65; font-size:13.3px;
+  }
+  .ai-response.show{ display:block; }
+  .typing-dots span{ display:inline-block; width:5px; height:5px; border-radius:50%; background: var(--teal); margin-right:3px; animation: blink 1.2s infinite ease-in-out; }
+  .typing-dots span:nth-child(2){ animation-delay:.2s; }
+  .typing-dots span:nth-child(3){ animation-delay:.4s; }
+  @keyframes blink{ 0%,80%,100%{ opacity:.25 } 40%{ opacity:1 } }
+
+  @media (max-width: 860px){
+    .app{ flex-direction:column; }
+    .sidebar{ width:100%; flex-direction:row; overflow-x:auto; align-items:center; padding:14px; }
+    .brand{ display:none; }
+    .nav-group{ flex-direction:row; }
+    .nav-label{ display:none; }
+    .stats-row, .job-grid{ grid-template-columns: 1fr; }
+    .content{ padding: 24px 18px 48px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><span>ruang<em>.ai</em></span></div>
+
+    <div class="nav-group">
+      <div class="nav-label">Menu</div>
+      <button class="nav-item active" data-view="dashboard">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-view="materi">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 5c3-1.5 6-1.5 8 0v14c-2-1.5-5-1.5-8 0V5z"/><path d="M20 5c-3-1.5-6-1.5-8 0v14c2-1.5 5-1.5 8 0V5z"/></svg>
+        Materi Belajar
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Praktik Kerja</div>
+      <button class="nav-item" data-view="p1">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        Copywriter <span class="badge" id="badge-p1">1</span>
+      </button>
+      <button class="nav-item" data-view="p2">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
+        Desain Visual <span class="badge" id="badge-p2">2</span>
+      </button>
+      <button class="nav-item" data-view="p3">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="M22 8.5l-5 3.5 5 3.5v-7z"/></svg>
+        Video Creator <span class="badge" id="badge-p3">3</span>
+      </button>
+      <button class="nav-item" data-view="p4">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Customer Service <span class="badge" id="badge-p4">4</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="path" id="pagePath">ruang.ai / dashboard</div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="stats-row">
+          <div class="stat-card"><div class="n">4</div><div class="l">Total praktik kerja</div></div>
+          <div class="stat-card"><div class="n" id="statDone">0</div><div class="l">Praktik selesai</div></div>
+          <div class="stat-card"><div class="n" id="statLeft">4</div><div class="l">Belum dicoba</div></div>
+          <div class="stat-card"><div class="n">2</div><div class="l">Jenis prompt: gambar & video</div></div>
+        </div>
+
+        <div class="section-title">Pilih peran untuk mulai praktik</div>
+        <div class="job-grid">
+          <button class="job-card" style="--accent:#1F6F6B; --accent-light:#E4F1EF" data-view="p1">
+            <div class="top">
+              <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></div>
+              <span class="status-chip" id="chip-p1">belum dicoba</span>
+            </div>
+            <h3>Copywriter Konten</h3>
+            <p>Buat caption & artikel promosi untuk brand kopi lokal dengan bantuan AI.</p>
+          </button>
+
+          <button class="job-card" style="--accent:#6A5ACD; --accent-light:#EDEBFA" data-view="p2">
+            <div class="top">
+              <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></div>
+              <span class="status-chip" id="chip-p2">belum dicoba</span>
+            </div>
+            <h3>Desainer Visual</h3>
+            <p>Tulis prompt gambar untuk kampanye skincare & logo brand streetwear.</p>
+          </button>
+
+          <button class="job-card" style="--accent:#C9832A; --accent-light:#FBEFDE" data-view="p3">
+            <div class="top">
+              <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="M22 8.5l-5 3.5 5 3.5v-7z"/></svg></div>
+              <span class="status-chip" id="chip-p3">belum dicoba</span>
+            </div>
+            <h3>Video Creator</h3>
+            <p>Tulis prompt video untuk iklan produk minuman & explainer aplikasi.</p>
+          </button>
+
+          <button class="job-card" style="--accent:#C2577A; --accent-light:#FBEAF0" data-view="p4">
+            <div class="top">
+              <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+              <span class="status-chip" id="chip-p4">belum dicoba</span>
+            </div>
+            <h3>Customer Service</h3>
+            <p>Balas keluhan & pertanyaan pelanggan toko online dengan bantuan AI.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- MATERI -->
+      <div class="view" id="view-materi">
+        <div class="lesson">
+          <div class="num">01</div>
+          <div><h3>Apa itu AI?</h3><p>Kecerdasan buatan adalah program yang belajar dari banyak contoh data, lalu memakai pola itu untuk membuat keputusan atau jawaban baru — mesin pengenal pola yang sangat cepat, bukan robot yang berpikir seperti manusia.</p></div>
+        </div>
+        <div class="lesson">
+          <div class="num">02</div>
+          <div><h3>Bagaimana AI gambar & video bekerja?</h3><p>AI gambar dan video belajar dari jutaan contoh visual, lalu menyusun piksel atau frame baru berdasarkan kata-kata dalam prompt Anda. Semakin detail prompt-nya, semakin terarah hasilnya.</p></div>
+        </div>
+        <div class="lesson">
+          <div class="num">03</div>
+          <div><h3>Kenapa AI bisa salah?</h3><p>AI menjawab berdasarkan pola, bukan fakta yang diperiksa ulang satu per satu. Selalu cek ulang informasi penting sebelum digunakan.</p></div>
+        </div>
+        <div class="lesson">
+          <div class="num">04</div>
+          <div><h3>Cara menulis prompt yang efektif</h3><p>Sebutkan subjek, gaya, suasana, dan format yang diinginkan. Untuk gambar/video: tambahkan detail pencahayaan, sudut kamera, dan warna. Untuk teks: sebutkan nada bicara dan panjang jawaban.</p></div>
+        </div>
+      </div>
+
+      <!-- PRAKTIK 1: COPYWRITER -->
+      <div class="view" id="view-p1">
+        <div class="scenario-card">
+          <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></div>
+          <div>
+            <div class="role">Peran: Copywriter Konten</div>
+            <h2>Hari ini Anda menulis promosi untuk brand kopi lokal</h2>
+            <p>Brand "Kopi Rasa" baru saja meluncurkan menu Kopi Susu Gula Aren. Tugas Anda: minta AI membuatkan caption Instagram atau outline artikel blog untuk promosi menu ini.</p>
+          </div>
+        </div>
+
+        <div class="example-box">
+          <h3>Contoh prompt teks yang bisa dicoba</h3>
+          <div class="prompt-item"><code>Buatkan 3 variasi caption Instagram untuk promo kopi susu gula aren, gaya santai dan ramah anak muda, sertakan CTA dan emoji secukupnya.</code><button class="copy-btn">Salin</button></div>
+          <div class="prompt-item"><code>Tulis outline artikel blog 500 kata tentang manfaat kopi arabika lokal, dengan 3 subjudul dan nada informatif.</code><button class="copy-btn">Salin</button></div>
+          <div class="prompt-item"><code>Ubah caption ini menjadi versi yang lebih formal untuk email newsletter pelanggan korporat.</code><button class="copy-btn">Salin</button></div>
+        </div>
+
+        <div class="practice-box" style="--accent:#1F6F6B; --accent-light:#E4F1EF">
+          <h3>Coba tulis prompt Anda sendiri</h3>
+          <textarea id="input-p1" placeholder="Contoh: buatkan caption promosi diskon 20% untuk menu baru, gaya lucu dan penuh pantun..."></textarea>
+          <div class="practice-actions">
+            <button class="send-btn" style="background:#1F6F6B" data-target="p1">Kirim ke AI</button>
+            <button class="mark-done" data-mark="p1">Tandai selesai</button>
+          </div>
+          <div class="ai-response" id="response-p1" style="background:#E4F1EF"></div>
+        </div>
+      </div>
+
+      <!-- PRAKTIK 2: DESAINER VISUAL -->
+      <div class="view" id="view-p2">
+        <div class="scenario-card">
+          <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></div>
+          <div>
+            <div class="role">Peran: Desainer Visual</div>
+            <h2>Klien butuh visual kampanye skincare & logo brand baru</h2>
+            <p>Anda ditugaskan menulis prompt untuk AI generator gambar — bukan menggambar manual. Tugas Anda: susun prompt yang detail agar hasil visualnya sesuai brief klien.</p>
+          </div>
+        </div>
+
+        <div class="example-box">
+          <h3>Contoh prompt gambar yang bisa dicoba</h3>
+          <div class="prompt-item"><code>Product photography of a minimalist skincare bottle on a marble surface, soft morning light, pastel pink background, shallow depth of field, studio quality, 4k</code><button class="copy-btn">Salin</button></div>
+          <div class="prompt-item"><code>Flat lay poster design for a coffee shop grand opening, warm terracotta tones, hand-drawn coffee bean illustrations, bold sans-serif typography</code><button class="copy-btn">Salin</button></div>
+          <div class="prompt-item"><code>Logo untuk brand fashion streetwear bernama "URBANA", gaya monokrom, garis tegas, minimalis, cocok dicetak di kaos</code><button class="copy-btn">Salin</button></div>
+        </div>
+
+        <div class="practice-box" style="--accent:#6A5ACD; --accent-light:#EDEBFA">
+          <h3>Coba tulis prompt gambar Anda sendiri</h3>
+          <textarea id="input-p2" placeholder="Contoh: banner promosi diskon skincare, warna pastel, gaya minimalis, ada ruang kosong untuk teks..."></textarea>
+          <div class="practice-actions">
+            <button class="send-btn" style="background:#6A5ACD" data-target="p2">Dapatkan Masukan AI</button>
+            <button class="mark-done" data-mark="p2">Tandai selesai</button>
+          </div>
+          <div class="ai-response" id="response-p2" style="background:#EDEBFA"></div>
+        </div>
+      </div>
+
+      <!-- PRAKTIK 3: VIDEO CREATOR -->
+      <div class="view" id="view-p3">
+        <div class="scenario-card">
+          <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="M22 8.5l-5 3.5 5 3.5v-7z"/></svg></div>
+          <div>
+            <div class="role">Peran: Video Creator</div>
+            <h2>Buat konsep video iklan untuk produk minuman baru</h2>
+            <p>Tim marketing butuh video promosi singkat. Tugas Anda: susun prompt video yang jelas — sebutkan gaya, gerakan kamera, pencahayaan, dan suasana.</p>
+          </div>
+        </div>
+
+        <div class="example-box">
+          <h3>Contoh prompt video yang bisa dicoba</h3>
+          <div class="prompt-item"><code>Cinematic 10-second product shot: a can of sparkling fruit soda opening in slow motion, water droplets splashing, vibrant orange and blue lighting, macro close-up lens, upbeat energetic mood</code><button class="copy-btn">Salin</button></div>
+          <div class="prompt-item"><code>Video promosi 15 detik gaya vlog: seseorang membuka kafe di pagi hari, langkah kaki di lantai kayu, cahaya matahari masuk lewat jendela, musik akustik lembut, transisi cepat antar adegan</code><button class="copy-btn">Salin</button></div>
+          <div class="prompt-item"><code>Animated explainer video style flat 2D, menjelaskan cara kerja aplikasi delivery makanan dalam 3 langkah, warna cerah, karakter kartun sederhana</code><button class="copy-btn">Salin</button></div>
+        </div>
+
+        <div class="practice-box" style="--accent:#C9832A; --accent-light:#FBEFDE">
+          <h3>Coba tulis prompt video Anda sendiri</h3>
+          <textarea id="input-p3" placeholder="Contoh: video 10 detik, produk sepatu berputar perlahan di atas panggung gelap, lampu sorot dramatis..."></textarea>
+          <div class="practice-actions">
+            <button class="send-btn" style="background:#C9832A" data-target="p3">Dapatkan Masukan AI</button>
+            <button class="mark-done" data-mark="p3">Tandai selesai</button>
+          </div>
+          <div class="ai-response" id="response-p3" style="background:#FBEFDE"></div>
+        </div>
+      </div>
+
+      <!-- PRAKTIK 4: CUSTOMER SERVICE -->
+      <div class="view" id="view-p4">
+        <div class="scenario-card">
+          <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <div>
+            <div class="role">Peran: Customer Service</div>
+            <h2>Pelanggan komplain paketnya belum sampai</h2>
+            <p>Anda menangani chat masuk dari pelanggan toko online. Tugas Anda: minta AI membantu menyusun balasan yang sopan, jelas, dan solutif.</p>
+          </div>
+        </div>
+
+        <div class="example-box">
+          <h3>Contoh prompt teks yang bisa dicoba</h3>
+          <div class="prompt-item"><code>Balas pesan pelanggan berikut dengan sopan dan solutif: "Paket saya sudah 5 hari belum sampai, tolong dicek." Sertakan permintaan maaf, langkah selanjutnya, dan estimasi waktu penyelesaian.</code><button class="copy-btn">Salin</button></div>
+          <div class="prompt-item"><code>Buatkan template balasan otomatis untuk pertanyaan "apakah bisa COD?" dengan nada ramah dan singkat.</code><button class="copy-btn">Salin</button></div>
+          <div class="prompt-item"><code>Tulis ulang balasan ini agar terdengar lebih empatik tanpa menghilangkan informasi pentingnya.</code><button class="copy-btn">Salin</button></div>
+        </div>
+
+        <div class="practice-box" style="--accent:#C2577A; --accent-light:#FBEAF0">
+          <h3>Coba tulis prompt Anda sendiri</h3>
+          <textarea id="input-p4" placeholder="Contoh: balas pelanggan yang minta refund karena barang rusak saat diterima..."></textarea>
+          <div class="practice-actions">
+            <button class="send-btn" style="background:#C2577A" data-target="p4">Kirim ke AI</button>
+            <button class="mark-done" data-mark="p4">Tandai selesai</button>
+          </div>
+          <div class="ai-response" id="response-p4" style="background:#FBEAF0"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* ---------- Navigasi ---------- */
+const titles = {
+  dashboard: ['Dashboard', 'ruang.ai / dashboard'],
+  materi: ['Materi Belajar', 'ruang.ai / materi'],
+  p1: ['Praktik: Copywriter Konten', 'ruang.ai / praktik / copywriter'],
+  p2: ['Praktik: Desainer Visual', 'ruang.ai / praktik / desain-visual'],
+  p3: ['Praktik: Video Creator', 'ruang.ai / praktik / video-creator'],
+  p4: ['Praktik: Customer Service', 'ruang.ai / praktik / customer-service'],
+};
+
+function goTo(view){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
+  document.getElementById('pageTitle').textContent = titles[view][0];
+  document.getElementById('pagePath').textContent = titles[view][1];
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll('[data-view]').forEach(el => {
+  el.addEventListener('click', () => goTo(el.dataset.view));
+});
+
+/* ---------- Salin prompt ---------- */
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const text = btn.previousElementSibling.textContent;
+    try{
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Disalin!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Salin'; btn.classList.remove('copied'); }, 1500);
+    }catch(e){
+      btn.textContent = 'Gagal';
+      setTimeout(() => { btn.textContent = 'Salin'; }, 1500);
+    }
+  });
+});
+
+/* ---------- Status praktik ---------- */
+const status = { p1:false, p2:false, p3:false, p4:false };
+
+function updateDashboardStats(){
+  const doneCount = Object.values(status).filter(Boolean).length;
+  document.getElementById('statDone').textContent = doneCount;
+  document.getElementById('statLeft').textContent = 4 - doneCount;
+  Object.keys(status).forEach(id => {
+    const chip = document.getElementById('chip-' + id);
+    if(chip){
+      chip.textContent = status[id] ? 'selesai' : 'belum dicoba';
+      chip.classList.toggle('done', status[id]);
+    }
+    const navItem = document.querySelector('.nav-item[data-view="' + id + '"]');
+    if(navItem) navItem.classList.toggle('done', status[id]);
+  });
+}
+
+document.querySelectorAll('.mark-done').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.mark;
+    status[id] = !status[id];
+    btn.textContent = status[id] ? 'Selesai ✓' : 'Tandai selesai';
+    btn.classList.toggle('done', status[id]);
+    updateDashboardStats();
+  });
+});
+
+/* ---------- Panggil Claude API ---------- */
+async function askClaude(prompt, system){
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      system: system,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  const data = await res.json();
+  const text = (data.content || []).map(b => b.text || "").join("\n").trim();
+  return text || "Maaf, tidak ada jawaban yang bisa ditampilkan.";
+}
+
+const systemPrompts = {
+  p1: "Kamu adalah AI penulis konten yang membantu copywriter pemula. Jawab dalam Bahasa Indonesia. Berdasarkan prompt pengguna, buatkan langsung hasil tulisannya (caption/artikel) sesuai permintaan, singkat dan siap pakai.",
+  p2: "Kamu adalah pelatih prompt untuk AI generator gambar. Pengguna adalah pemula yang sedang berlatih menulis prompt gambar. Jangan membuat gambar sungguhan. Tugasmu: (1) beri nilai singkat kejelasan & detail visual prompt tersebut, (2) beri 2-3 saran perbaikan konkret, (3) deskripsikan dalam 2-3 kalimat bayangan hasil visual jika prompt ini dipakai di AI generator gambar. Jawab dalam Bahasa Indonesia, ringkas.",
+  p3: "Kamu adalah pelatih prompt untuk AI generator video. Pengguna adalah pemula yang sedang berlatih menulis prompt video. Jangan membuat video sungguhan. Tugasmu: (1) beri nilai singkat kejelasan alur, gerakan kamera, dan suasana dari prompt tersebut, (2) beri 2-3 saran perbaikan konkret, (3) deskripsikan dalam 2-3 kalimat bayangan hasil video jika prompt ini dipakai di AI generator video. Jawab dalam Bahasa Indonesia, ringkas.",
+  p4: "Kamu adalah AI asisten customer service yang membantu staf pemula. Jawab dalam Bahasa Indonesia. Berdasarkan prompt pengguna, buatkan langsung draf balasan ke pelanggan yang sopan, jelas, dan solutif."
+};
+
+document.querySelectorAll('.send-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const id = btn.dataset.target;
+    const input = document.getElementById('input-' + id);
+    const responseBox = document.getElementById('response-' + id);
+    const prompt = input.value.trim();
+    if(!prompt) return;
+
+    btn.disabled = true;
+    responseBox.classList.add('show');
+    responseBox.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span> sedang diproses...';
+
+    try{
+      const answer = await askClaude(prompt, systemPrompts[id]);
+      responseBox.textContent = answer;
+      if(!status[id]){
+        status[id] = true;
+        updateDashboardStats();
+        const markBtn = document.querySelector('.mark-done[data-mark="' + id + '"]');
+        if(markBtn){ markBtn.textContent = 'Selesai ✓'; markBtn.classList.add('done'); }
+      }
+    }catch(err){
+      responseBox.textContent = "Ups, ada gangguan koneksi. Coba kirim lagi ya.";
+    }finally{
+      btn.disabled = false;
+    }
+  });
+});
+
+updateDashboardStats();
+</script>
+
+</body>
+</html>
